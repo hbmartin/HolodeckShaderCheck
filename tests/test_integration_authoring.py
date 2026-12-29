@@ -63,7 +63,13 @@ class AuthoringValidationTests(unittest.TestCase):
             authoring.entries()
 
     def test_source_assembly_preserves_utf8_bytes_and_order(self):
-        for shader_id in ('plasma', 'brushed-gold'):
+        # The library need not contain a scene that uses the optional material source, so build one here.
+        material = self.root / 'shaders/material-fixture'
+        shutil.copytree(self.root / 'shaders/plasma', material)
+        metadata = authoring.read_json(material / 'metadata.json')
+        metadata.update(id='material-fixture', shared=['common', 'material', 'fragment'])
+        authoring.write_json(material / 'metadata.json', metadata)
+        for shader_id in ('plasma', 'material-fixture'):
             metadata = authoring.read_json(self.root / f'shaders/{shader_id}/metadata.json')
             components = [self.root / 'shared' / f'{part}.metal' for part in metadata['shared'][:-1]]
             components.extend([self.root / f'shaders/{shader_id}/body.metal', self.root / 'shared/fragment.metal'])
